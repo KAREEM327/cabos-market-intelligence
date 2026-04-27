@@ -1,0 +1,593 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);color:var(--color-text-primary);font-size:15px;line-height:1.7}
+.report{padding:1.5rem 0}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:2rem;padding-bottom:1rem;border-bottom:0.5px solid var(--color-border-tertiary)}
+.nav-btn{background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:6px 14px;font-size:13px;cursor:pointer;color:var(--color-text-secondary);transition:all 0.15s}
+.nav-btn.active{background:var(--color-background-primary);border-color:var(--color-border-primary);color:var(--color-text-primary);font-weight:500}
+.section{display:none}
+.section.active{display:block}
+.section-title{font-size:18px;font-weight:500;margin-bottom:0.25rem;color:var(--color-text-primary)}
+.section-sub{font-size:13px;color:var(--color-text-secondary);margin-bottom:1.5rem}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1rem}
+.card-title{font-size:14px;font-weight:500;margin-bottom:0.5rem}
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:1.5rem}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem;text-align:center}
+.metric-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.metric-val{font-size:22px;font-weight:500}
+.badge{display:inline-block;padding:3px 10px;border-radius:var(--border-radius-md);font-size:12px;font-weight:500}
+.badge-green{background:#EAF3DE;color:#3B6D11}
+.badge-amber{background:#FAEEDA;color:#854F0B}
+.badge-red{background:#FCEBEB;color:#A32D2D}
+.badge-blue{background:#E6F1FB;color:#185FA5}
+.badge-teal{background:#E1F5EE;color:#0F6E56}
+.badge-purple{background:#EEEDFE;color:#534AB7}
+.badge-gray{background:#F1EFE8;color:#5F5E5A}
+.comp-table{width:100%;border-collapse:collapse;font-size:13px}
+.comp-table th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--color-border-tertiary);font-weight:500;font-size:12px;color:var(--color-text-secondary)}
+.comp-table td{padding:8px 10px;border-bottom:0.5px solid var(--color-border-tertiary);vertical-align:top}
+.comp-table tr:last-child td{border-bottom:none}
+.kw-table{width:100%;border-collapse:collapse;font-size:13px}
+.kw-table th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--color-border-tertiary);font-weight:500;font-size:12px;color:var(--color-text-secondary)}
+.kw-table td{padding:7px 10px;border-bottom:0.5px solid var(--color-border-tertiary);vertical-align:top}
+.kw-table tr:last-child td{border-bottom:none}
+.action-item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.action-item:last-child{border-bottom:none}
+.action-num{width:24px;height:24px;min-width:24px;border-radius:50%;background:var(--color-background-secondary);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;margin-top:3px}
+.action-body{flex:1}
+.action-title{font-weight:500;font-size:14px;margin-bottom:2px}
+.action-desc{font-size:13px;color:var(--color-text-secondary);line-height:1.5}
+.timeline{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.quote-block{border-left:3px solid var(--color-border-secondary);padding:8px 12px;margin:8px 0;font-size:13px;color:var(--color-text-secondary);font-style:italic}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:540px){.two-col{grid-template-columns:1fr}}
+.strength-item{padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:13px;display:flex;gap:8px;align-items:flex-start}
+.strength-item:last-child{border-bottom:none}
+.dot{width:6px;height:6px;min-width:6px;border-radius:50%;margin-top:7px}
+.dot-green{background:#639922}
+.dot-red{background:#E24B4A}
+.dot-amber{background:#EF9F27}
+.dot-blue{background:#378ADD}
+.exec-highlight{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1rem}
+.playbook-phase{margin-bottom:1.25rem}
+.phase-label{font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--color-text-secondary);margin-bottom:8px}
+.priority-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:13px;gap:8px}
+.priority-row:last-child{border-bottom:none}
+.gap-tag{background:#EEEDFE;color:#534AB7;padding:2px 8px;border-radius:var(--border-radius-md);font-size:11px;font-weight:500}
+</style>
+
+<div class="report">
+
+<div class="nav">
+  <button class="nav-btn active" onclick="show('exec')">Executive Summary</button>
+  <button class="nav-btn" onclick="show('comp')">Competitive Landscape</button>
+  <button class="nav-btn" onclick="show('kw')">Keyword Opportunities</button>
+  <button class="nav-btn" onclick="show('gbp')">GBP Quick Wins</button>
+  <button class="nav-btn" onclick="show('sentiment')">Consumer Sentiment</button>
+  <button class="nav-btn" onclick="show('playbook')">Traffic Playbook</button>
+  <button class="nav-btn" onclick="show('ai')">AI Search & Gaps</button>
+</div>
+
+<div id="exec" class="section active">
+  <p class="section-title">Executive Summary</p>
+  <p class="section-sub">Cabo's Mexican Grill — Buford & Flowery Branch, GA · April 2026</p>
+
+  <div class="metric-grid">
+    <div class="metric"><div class="metric-label">Google rating (both)</div><div class="metric-val">4.2 ★</div></div>
+    <div class="metric"><div class="metric-label">Nextdoor Neighborhoods</div><div class="metric-val">28+</div></div>
+    <div class="metric"><div class="metric-label">Years in operation</div><div class="metric-val">20+</div></div>
+    <div class="metric"><div class="metric-label">Gwinnett pop. projection</div><div class="metric-val">1M+</div></div>
+  </div>
+
+  <div class="exec-highlight">
+    <div class="card-title">Current position</div>
+    <p style="font-size:14px;color:var(--color-text-secondary);line-height:1.6">Cabo's is a 20-year anchor brand in two of metro Atlanta's fastest-growing suburban corridors — Gwinnett and Hall Counties. It holds a 4.2-star average across platforms, a multi-year Nextdoor Neighborhood Favorite distinction (awarded 2017–2023), and a loyal weekly regulars base. Despite this foundation, its digital footprint — Google Business Profile completeness, search keyword ownership, and catering pipeline development — significantly lags its real-world reputation. The brand is essentially invisible to newcomers arriving in Sugar Hill, Braselton, Hoschton, and South Hall, the exact neighborhoods driving rapid population growth.</p>
+  </div>
+
+  <div class="exec-highlight">
+    <div class="card-title">Biggest opportunity</div>
+    <p style="font-size:14px;color:var(--color-text-secondary);line-height:1.6">The #1 opportunity is converting Cabo's deep community goodwill into discoverable digital signals that capture the wave of new residents moving into both trade areas. Gwinnett County is on track to cross 1 million residents with Sugar Hill alone posting 9.5% growth in 2024. These residents arrive without restaurant loyalties and search on Google and AI engines for "best Mexican near me." Cabo's must own that query.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Three first actions</div>
+    <div class="action-item">
+      <div class="action-num">1</div>
+      <div class="action-body">
+        <div class="action-title">Audit and complete both Google Business Profiles this week</div>
+        <div class="action-desc">Add menu links, catering CTA, updated photos (minimum 20 per location), and weekly Google Posts. This is the single highest-leverage zero-cost action available.</div>
+        <div class="timeline"><span class="badge badge-green">Near-term / 7 days</span></div>
+      </div>
+    </div>
+    <div class="action-item">
+      <div class="action-num">2</div>
+      <div class="action-body">
+        <div class="action-title">Build a catering landing page with a dedicated inquiry form</div>
+        <div class="action-desc">Gwinnett County's corporate and event catering market is active. Cabo's ezCater presence is a foundation, but a branded catering page with menus, minimums, and social proof converts higher than third-party platforms alone.</div>
+        <div class="timeline"><span class="badge badge-amber">Near-term / 30 days</span></div>
+      </div>
+    </div>
+    <div class="action-item">
+      <div class="action-num">3</div>
+      <div class="action-body">
+        <div class="action-title">Activate Nextdoor Business Page and solicit Fave nominations</div>
+        <div class="action-desc">Nextdoor Neighborhood Fave winners receive 6× more recommendations. Cabo's already has a track record (2017–2023 winner in 28+ neighborhoods). A formal request campaign during peak dinner season can restore active recognition.</div>
+        <div class="timeline"><span class="badge badge-amber">Near-term / 30 days</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="comp" class="section">
+  <p class="section-title">Competitive Landscape</p>
+  <p class="section-sub">Direct and near competitors — Buford (Gwinnett) and Flowery Branch (Hall County) trade areas</p>
+
+  <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:1rem">Note: Star ratings and review counts estimated from Yelp and TripAdvisor listings as of April 2026. Exact Google review counts require owner verification via GBP dashboard.</p>
+
+  <div class="card">
+    <div class="card-title">Buford / Gwinnett corridor — top competitors</div>
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Competitor</th>
+          <th>Type</th>
+          <th>Est. rating</th>
+          <th>Key strength</th>
+          <th>Cabo's counter</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>El Taco Jalisco</strong></td>
+          <td><span class="badge badge-teal">Authentic / fast</span></td>
+          <td>4.5★+</td>
+          <td>Cult following, best burrito claims, gas-station mystique</td>
+          <td>Full sit-down experience, catering, drinks program</td>
+        </tr>
+        <tr>
+          <td><strong>Off The Rails Mexican Cantina</strong></td>
+          <td><span class="badge badge-blue">Bar / cantina</span></td>
+          <td>4.2–4.4★</td>
+          <td>Creative cocktails, bar scene, modern atmosphere</td>
+          <td>Family dining, heritage authenticity, brunch service</td>
+        </tr>
+        <tr>
+          <td><strong>Tacos & Tequilas Mexican Grill</strong></td>
+          <td><span class="badge badge-blue">Sit-down</span></td>
+          <td>4.0–4.3★</td>
+          <td>Upscale décor, strong margarita reputation</td>
+          <td>Scratch kitchen, 20-year track record, community roots</td>
+        </tr>
+        <tr>
+          <td><strong>Hacienda Bar & Grill</strong></td>
+          <td><span class="badge badge-amber">Bar-forward</span></td>
+          <td>3.8–4.0★</td>
+          <td>Bar-centric, proximity to Mall of Georgia traffic</td>
+          <td>Genuine scratch cooking, deep menu, loyal regulars</td>
+        </tr>
+        <tr>
+          <td><strong>Chipotle / Moe's</strong></td>
+          <td><span class="badge badge-gray">Fast casual chain</span></td>
+          <td>3.5–3.9★</td>
+          <td>Speed, price, brand recognition</td>
+          <td>Full menu, table service, real margaritas, catering flexibility</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Flowery Branch / Hall County corridor — top competitors</div>
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Competitor</th>
+          <th>Type</th>
+          <th>Est. rating</th>
+          <th>Key strength</th>
+          <th>Cabo's counter</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Big Burritos Mexican Grill</strong></td>
+          <td><span class="badge badge-teal">Fast casual / local</span></td>
+          <td>4.4★+</td>
+          <td>Build-your-own model, fresh tortillas, catering truck, loyalty rewards</td>
+          <td>Full dinner/brunch menu, table service, drinks program, 20-yr heritage</td>
+        </tr>
+        <tr>
+          <td><strong>La Parrilla</strong></td>
+          <td><span class="badge badge-blue">Regional chain</span></td>
+          <td>4.0–4.2★</td>
+          <td>Regional chain recognition since 1994, extensive menu, desserts</td>
+          <td>Local independent with community loyalty, scratch kitchen</td>
+        </tr>
+        <tr>
+          <td><strong>La Casa Del Taco</strong></td>
+          <td><span class="badge badge-amber">Traditional</span></td>
+          <td>4.3–4.5★</td>
+          <td>Attentive service, large portions, loyal family following</td>
+          <td>Catering program (ezCater), online ordering, brunch</td>
+        </tr>
+        <tr>
+          <td><strong>El Sombrero</strong></td>
+          <td><span class="badge badge-gray">Traditional Tex-Mex</span></td>
+          <td>3.6–3.9★</td>
+          <td>Nearby strip mall location, established regulars</td>
+          <td>Consistency, cleanliness reputation, stronger review profile</td>
+        </tr>
+        <tr>
+          <td><strong>Los Cuates Mexican Restaurant</strong></td>
+          <td><span class="badge badge-gray">Traditional</span></td>
+          <td>3.9–4.1★</td>
+          <td>Hall County local, cocktail bar positioning</td>
+          <td>Deeper menu, catering, loyalty via Nextdoor presence</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">What this means for Cabo's</div>
+    <div class="priority-row"><div>Cabo's most dangerous challenger is <strong>Big Burritos</strong> in Flowery Branch — they've built a modern digital playbook (loyalty rewards, food truck catering) that Cabo's doesn't yet match online.</div><span class="gap-tag">Watch closely</span></div>
+    <div class="priority-row"><div><strong>El Taco Jalisco</strong> wins on authenticity perception in Buford. Cabo's must push its scratch-kitchen and 20-year heritage story harder online to compete on that dimension.</div><span class="gap-tag">Messaging gap</span></div>
+    <div class="priority-row"><div>No competitor in either market has a clearly dominant catering digital presence. This is Cabo's clearest uncontested territory.</div><span class="gap-tag">Open lane</span></div>
+    <div class="priority-row"><div>The bar-cantina tier (Off The Rails, Hacienda) captures a different diner. Cabo's should not chase that positioning — the family/community lane is theirs to own.</div><span class="gap-tag">Stay in lane</span></div>
+  </div>
+</div>
+
+<div id="kw" class="section">
+  <p class="section-title">Keyword Opportunities</p>
+  <p class="section-sub">High-intent local searches Cabo's should own — organized by priority and catering potential</p>
+
+  <div class="card">
+    <table class="kw-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Keyword</th>
+          <th>Intent</th>
+          <th>Location</th>
+          <th>Cabo's opportunity</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><strong>Mexican restaurant near me</strong></td>
+          <td><span class="badge badge-red">Highest</span></td>
+          <td>Both</td>
+          <td>Win Local Pack via GBP completeness + proximity + reviews</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><strong>Best Mexican Buford GA</strong></td>
+          <td><span class="badge badge-red">High</span></td>
+          <td>Buford</td>
+          <td>Target via GBP description, website title tags, review keywords</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><strong>Best Mexican Flowery Branch GA</strong></td>
+          <td><span class="badge badge-red">High</span></td>
+          <td>Flowery Branch</td>
+          <td>Same as above — own local pack placement for this specific query</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><strong>Authentic Mexican food Georgia</strong></td>
+          <td><span class="badge badge-amber">Medium-high</span></td>
+          <td>Both</td>
+          <td>Website content + GBP keyword integration, AI citation target</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td><strong>Mexican catering Gwinnett County</strong></td>
+          <td><span class="badge badge-red">High — commercial</span></td>
+          <td>Buford</td>
+          <td>Dedicated catering landing page; ezCater profile optimization</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td><strong>Mexican catering Hall County</strong></td>
+          <td><span class="badge badge-red">High — commercial</span></td>
+          <td>Flowery Branch</td>
+          <td>Same — separate catering page targeting Hall County explicitly</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td><strong>Best tacos Buford GA</strong></td>
+          <td><span class="badge badge-amber">Medium-high</span></td>
+          <td>Buford</td>
+          <td>Menu page optimization; review solicitation mentioning tacos</td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td><strong>Mexican brunch Buford / Flowery Branch</strong></td>
+          <td><span class="badge badge-blue">Opportunity</span></td>
+          <td>Both</td>
+          <td">Cabo's serves brunch — almost no competitor markets this; own the query</td>
+        </tr>
+        <tr>
+          <td>9</td>
+          <td><strong>Scratch kitchen Mexican restaurant Atlanta suburbs</strong></td>
+          <td><span class="badge badge-purple">Differentiator</span></td>
+          <td>Both</td>
+          <td>Website copy angle — nobody else in market explicitly owns "scratch kitchen"</td>
+        </tr>
+        <tr>
+          <td>10</td>
+          <td><strong>Mexican restaurant Hamilton Mill / Friendship Springs</strong></td>
+          <td><span class="badge badge-teal">Hyper-local</span></td>
+          <td>Both</td>
+          <td">GBP neighborhood tags + website neighborhood mentions for new-resident discovery</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Hidden gem keyword: Mexican brunch</div>
+    <p style="font-size:13px;color:var(--color-text-secondary);line-height:1.5">Cabo's offers brunch — a rare differentiator in both markets. No identified competitor actively markets Mexican brunch in Buford or Flowery Branch. A simple "Mexican Brunch" page on the website with the Sunday buffet details, photos, and relevant keywords could own this query locally and drive weekend traffic from a segment actively searching for it.</p>
+  </div>
+</div>
+
+<div id="gbp" class="section">
+  <p class="section-title">Google Business Profile Quick Wins</p>
+  <p class="section-sub">Priority-ranked actions for both locations — zero cost, immediate impact on Local Pack ranking</p>
+
+  <div class="card">
+    <div class="action-item">
+      <div class="action-num" style="background:#EAF3DE;color:#3B6D11">1</div>
+      <div class="action-body">
+        <div class="action-title">Add 20+ high-quality photos per location — immediately</div>
+        <div class="action-desc">Current photo volume is low. Google rewards photo-rich profiles with higher Local Pack placement. Priority shots: fajitas sizzling, signature drinks (pineapple mojito, Tex margarita), brunch spread, catering setup, interior ambiance, team faces. Fresh photos posted monthly signal an active business.</div>
+        <div class="timeline"><span class="badge badge-green">7 days · High impact</span></div>
+      </div>
+    </div>
+    <div class="action-item">
+      <div class="action-num" style="background:#EAF3DE;color:#3B6D11">2</div>
+      <div class="action-body">
+        <div class="action-title">Update GBP descriptions with keyword-rich copy</div>
+        <div class="action-desc">Current descriptions are generic. Rewrite to include: "scratch kitchen," "authentic Mexican food," location-specific neighborhood names (Hamilton Mill, Friendship Springs, Spout Springs), brunch, catering, and online ordering. Both profiles should read differently — each tied to its local context.</div>
+        <div class="timeline"><span class="badge badge-green">7 days · High impact</span></div>
+      </div>
+    </div>
+    <div class="action-item">
+      <div class="action-num" style="background:#EAF3DE;color:#3B6D11">3</div>
+      <div class="action-body">
+        <div class="action-title">Enable and link menu + online ordering directly in GBP</div>
+        <div class="action-desc">Cabo's has online ordering at order.cabosmexican.com. This must be linked in the GBP "Order online" and "Menu" attributes. Many users order directly from Google search results — missed links mean lost orders.</div>
+        <div class="timeline"><span class="badge badge-green">48 hours · Direct revenue</span></div>
+      </div>
+    </div>
+    <div class="action-item">
+      <div class="action-num" style="background:#FAEEDA;color:#854F0B">4</div>
+      <div class="action-body">
+        <div class="action-title">Post weekly Google Posts — offers, events, menu features</div>
+        <div class="action-desc">Google Posts appear directly in search results and signal activity. Post weekly: rotating specials, seasonal drinks (hibiscus tea, tamarind agua fresca), catering offer, brunch reminders, and community shout-outs. Competitors are not doing this consistently — it's a fast differentiation lever.</div>
+        <div class="timeline"><span class="badge badge-amber">30 days · Medium-high impact</span></div>
+      </div>
+    </div>
+    <div class="action-item">
+      <div class="action-num" style="background:#FAEEDA;color:#854F0B">5</div>
+      <div class="action-body">
+        <div class="action-title">Activate and respond to the GBP Q&A section</div>
+        <div class="action-desc">Pre-seed the Q&A with the questions customers actually ask: "Do you cater?", "Is there a Sunday brunch buffet?", "Do you have a loyalty program?", "What are your hours on holidays?" Answer each one with keyword-rich responses. Unanswered Q&As damage credibility with new visitors.</div>
+        <div class="timeline"><span class="badge badge-amber">14 days · Trust signal</span></div>
+      </div>
+    </div>
+    <div class="action-item">
+      <div class="action-num" style="background:#FAEEDA;color:#854F0B">6</div>
+      <div class="action-body">
+        <div class="action-title">Build a systematic review velocity strategy</div>
+        <div class="action-desc">Train servers to mention Google reviews at checkout (e.g., "If you enjoyed tonight, a quick Google review really helps us"). Print a short QR card for tables linking to the review page. Consistent review volume over time outperforms single-burst campaigns in Google's ranking algorithm.</div>
+        <div class="timeline"><span class="badge badge-amber">30 days · Compound impact</span></div>
+      </div>
+    </div>
+    <div class="action-item">
+      <div class="action-num" style="background:#E6F1FB;color:#185FA5">7</div>
+      <div class="action-body">
+        <div class="action-title">Add service attributes: catering, dine-in, takeout, curbside, brunch</div>
+        <div class="action-desc">GBP attributes filter search results. If "catering" is not checked, Cabo's won't appear when people filter for catering providers. Verify all applicable attributes are enabled on both profiles.</div>
+        <div class="timeline"><span class="badge badge-blue">7 days · Filter visibility</span></div>
+      </div>
+    </div>
+    <div class="action-item">
+      <div class="action-num" style="background:#E6F1FB;color:#185FA5">8</div>
+      <div class="action-body">
+        <div class="action-title">Respond to every review — positive and negative — within 48 hours</div>
+        <div class="action-desc">Review responses are indexed by Google and read by potential guests. For negative reviews about slow service or inconsistency (a recurring theme), respond with empathy and a concrete fix. This shows prospective diners that management listens — which converts fence-sitters.</div>
+        <div class="timeline"><span class="badge badge-blue">Ongoing · Reputation defense</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="sentiment" class="section">
+  <p class="section-title">Consumer Sentiment Intelligence</p>
+  <p class="section-sub">Patterns from Google, Yelp, TripAdvisor, and Nextdoor reviews — both locations</p>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title" style="color:#3B6D11">Strengths to amplify</div>
+      <div class="strength-item"><div class="dot dot-green"></div><div><strong>Long-term loyalty:</strong> Multiple reviewers mention 10+ years of regular visits. This is a rare brand asset — market it explicitly ("Cabo's since 2005").</div></div>
+      <div class="strength-item"><div class="dot dot-green"></div><div><strong>Signature drinks:</strong> Texas margaritas, pineapple mojitos, hibiscus tea, and tamarind agua fresca earn repeated praise. These are differentiators — feature them in every photo and post.</div></div>
+      <div class="strength-item"><div class="dot dot-green"></div><div><strong>Named staff moments:</strong> Reviewers name servers (Freddy, Sheena, Laura, Maria) and managers (Eden) by name — a sign of emotional connection that chains can't replicate.</div></div>
+      <div class="strength-item"><div class="dot dot-green"></div><div><strong>Brunch experience:</strong> Sunday breakfast buffet mentioned positively. Barely marketed — a sleeping revenue lever.</div></div>
+      <div class="strength-item"><div class="dot dot-green"></div><div><strong>Nextdoor Neighborhood Favorite:</strong> Won in 28+ neighborhoods across multiple years. This is documented community love — use it in all marketing materials.</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:#A32D2D">Friction points to fix</div>
+      <div class="strength-item"><div class="dot dot-red"></div><div><strong>Service inconsistency:</strong> Slow service and staff inattentiveness appear repeatedly at both locations. This is the #1 review driver of lost stars. A focused front-of-house training cycle would directly improve ratings.</div></div>
+      <div class="strength-item"><div class="dot dot-red"></div><div><strong>Drink pricing perception:</strong> Multiple reviewers cite margaritas and beers as overpriced. Consider a happy hour or a clearly communicated value-priced tier to neutralize this objection.</div></div>
+      <div class="strength-item"><div class="dot dot-red"></div><div><strong>Seasoning/spice level variability:</strong> Some reviews flag under-seasoned dishes or "Tex-Mex not authentic." Consistency in preparation and offering a spice-level option could address this.</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Untapped loyalty triggers (mentioned but not marketed)</div>
+    <div class="strength-item"><div class="dot dot-blue"></div><div><strong>The "regulars bar"</strong> — multiple reviewers mention the bar as a gathering spot for locals. This is a loyalty community hiding in plain sight. A loyalty card or "regulars" social moment (Friday happy hour, name recognition) formalizes it.</div></div>
+    <div class="strength-item"><div class="dot dot-blue"></div><div><strong>Large group dining</strong> — positive reviews specifically highlight Cabo's ability to handle large parties with grace. Market this explicitly for birthday parties, sports team dinners, and corporate meetups — not just catering.</div></div>
+    <div class="strength-item"><div class="dot dot-blue"></div><div><strong>The Birria offer</strong> — Quesa-Birria Tacos (chuck roast + short ribs in adobo with beef broth dip) appears on the menu but drives no visible social content. This is a TikTok/Instagram moment waiting to happen — it's exactly the type of dish that generates organic shares.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Story angles for content and social</div>
+    <div class="quote-block">"They actually had some Mexican dishes I've had while traveling on business in Mexico — not tourist food." — TripAdvisor reviewer</div>
+    <div class="quote-block">"This is my favorite Mexican restaurant ever. We have been going to Cabo's for about 10 years now." — Unilocal reviewer</div>
+    <div class="quote-block">"Cabo's is my favorite local Mexican restaurant regardless of location — Buford or Spout Springs." — Yelp reviewer</div>
+    <p style="font-size:13px;color:var(--color-text-secondary);margin-top:8px">These quotes are organic brand stories. The themes to build content around: "not tourist food," "10 years and counting," "two locations, one family," and the named-staff moments that chains can never replicate.</p>
+  </div>
+</div>
+
+<div id="playbook" class="section">
+  <p class="section-title">Traffic Growth Playbook</p>
+  <p class="section-sub">Sequenced actions for 0–90 days — organic and owned channels only</p>
+
+  <div class="card">
+    <div class="playbook-phase">
+      <div class="phase-label">30-day sprint — foundation</div>
+      <div class="action-item">
+        <div class="action-num">1</div>
+        <div class="action-body">
+          <div class="action-title">Complete both GBP profiles (see GBP tab for full list)</div>
+          <div class="action-desc">Owner or manager: audit both profiles against the 8-point checklist in the GBP section. Assign one team member per location as "GBP owner." Expected outcome: improved Local Pack ranking within 30–60 days as Google re-indexes the updated signals.</div>
+        </div>
+      </div>
+      <div class="action-item">
+        <div class="action-num">2</div>
+        <div class="action-body">
+          <div class="action-title">Launch a Birria Taco content moment on Instagram and Facebook</div>
+          <div class="action-desc">Film a 30-second reel of the Quesa-Birria Tacos being made and dipped. Post to both location Facebook pages and Instagram. Tag both locations. This type of content routinely earns thousands of organic views in suburban Atlanta food communities. Publish during the 5–8pm window Thursday–Saturday for maximum reach.</div>
+        </div>
+      </div>
+      <div class="action-item">
+        <div class="action-num">3</div>
+        <div class="action-body">
+          <div class="action-title">Join and introduce Cabo's in 3–5 active local Facebook groups</div>
+          <div class="action-desc">Target: "Buford GA Community," "Flowery Branch Neighbors," "Hamilton Mill Moms," and similar local groups (verify current group names). Introduce with a genuine community post — not an ad. Offer a group discount for members who mention the post. Expected outcome: 50–200 new visits in 30 days from group members.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="playbook-phase">
+      <div class="phase-label">60-day build — catering pipeline & community</div>
+      <div class="action-item">
+        <div class="action-num">4</div>
+        <div class="action-body">
+          <div class="action-title">Build a catering landing page at cabosmexican.com/catering</div>
+          <div class="action-desc">Include: catering menus with group sizes, per-person price ranges, minimum order, geographic radius (Hall + Gwinnett Counties explicitly), ezCater link, phone number, and 3–5 catering photos. Add a simple Google Form inquiry. This page will rank for "Mexican catering Buford GA" and "Mexican catering Hall County" with zero competition currently. Expected outcome: 2–5 new catering inquiries per month within 60 days.</div>
+        </div>
+      </div>
+      <div class="action-item">
+        <div class="action-num">5</div>
+        <div class="action-body">
+          <div class="action-title">Target 10 local corporate accounts for lunch catering</div>
+          <div class="action-desc">Gwinnett County's office corridor (Buford/Hamilton Mill area) includes logistics, medical, and technology employers. Identify 10 offices within 5 miles of each location. Email or physically deliver a one-page catering menu with an introductory offer (e.g., 10% off the first order). Even 2–3 recurring monthly corporate orders can add meaningful revenue.</div>
+        </div>
+      </div>
+      <div class="action-item">
+        <div class="action-num">6</div>
+        <div class="action-body">
+          <div class="action-title">Activate Nextdoor Business Page and request Fave nominations</div>
+          <div class="action-desc">Claim and complete the Nextdoor Business Page for both locations. Post a welcome message to local neighborhoods. Nextdoor Neighborhood Fave winners receive 6× more recommendations on the platform. Cabo's won this award repeatedly (2017–2023) — a focused re-activation campaign among existing regulars can restore this recognition for 2025–2026.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="playbook-phase">
+      <div class="phase-label">90-day reach — influencer & event capture</div>
+      <div class="action-item">
+        <div class="action-num">7</div>
+        <div class="action-body">
+          <div class="action-title">Invite 2–3 Atlanta suburb food content creators for a hosted meal</div>
+          <div class="action-desc">Target micro-influencers (5,000–50,000 followers) based in the Gwinnett/Hall area rather than Atlanta-core influencers. Relevant ecosystems to search: Atlanta Food Bloggers Society, Instagram hashtags #gwinnettfoodie, #northgeorgiaeats, #atlantasuburbseats. A hosted tasting (Birria tacos, signature drinks, brunch items) with great photo moments is the deliverable. Expected outcome: 1–3 posts reaching a combined 10,000–100,000 relevant local followers at zero ad cost.</div>
+        </div>
+      </div>
+      <div class="action-item">
+        <div class="action-num">8</div>
+        <div class="action-body">
+          <div class="action-title">Pursue school, sports, and seasonal event catering contracts</div>
+          <div class="action-desc">Gwinnett County Schools (Mill Creek, Lanier, Flowery Branch HS), youth sports leagues (Lake Lanier area), and HOA community events represent seasonal catering volume windows. Contact athletic boosters and PTA organizations directly with a "team meal" catering package. Friday night football season (Aug–Nov) and spring sports season (Mar–May) are peak windows.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="ai" class="section">
+  <p class="section-title">AI Search Visibility</p>
+  <p class="section-sub">How Cabo's appears (or doesn't) in AI-generated local recommendations — and what to do about it</p>
+
+  <div class="metric-grid">
+    <div class="metric"><div class="metric-label">Est. AI answer presence</div><div class="metric-val" style="font-size:17px">Uncertain</div></div>
+    <div class="metric"><div class="metric-label">Structured data status</div><div class="metric-val" style="font-size:17px;color:#E24B4A">Gap</div></div>
+    <div class="metric"><div class="metric-label">#1 AI citation source</div><div class="metric-val" style="font-size:17px">Google</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Current AI search situation</div>
+    <p style="font-size:13px;color:var(--color-text-secondary);line-height:1.5;margin-bottom:10px">AI search engines (ChatGPT, Google Gemini, Perplexity, Claude) increasingly answer local restaurant queries directly. When someone types "best authentic Mexican restaurant near Buford GA" into an AI tool, the AI synthesizes signals from Google Business Profiles, Yelp listings, review platforms, and website structured data. Cabo's current digital footprint — thin website metadata, limited structured data — means it is likely underrepresented in these AI-generated answers, even though its real-world reputation is strong.</p>
+    <p style="font-size:13px;color:var(--color-text-secondary);line-height:1.5">Confidence flag: Direct confirmation of AI answer inclusion requires Cabo's owner to test these queries across ChatGPT, Perplexity, and Google SGE and report results.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Schema markup recommendations</div>
+    <div class="action-item">
+      <div class="action-num">1</div>
+      <div class="action-body">
+        <div class="action-title">Add Restaurant schema (JSON-LD) to both location pages</div>
+        <div class="action-desc">Include: name, address, phone, hours, cuisine type ("Mexican, Scratch Kitchen"), priceRange, menu URL, servesCuisine, hasMenu, aggregateRating. This is the primary signal AI systems use to identify and describe a restaurant.</div>
+        <div class="timeline"><span class="badge badge-amber">Requires web developer · 1–3 hours</span></div>
+      </div>
+    </div>
+    <div class="action-item">
+      <div class="action-num">2</div>
+      <div class="action-body">
+        <div class="action-title">Add CateringService schema to the catering page</div>
+        <div class="action-desc">When Cabo's builds a catering landing page, add CateringService schema listing area served (Hall County, Gwinnett County), service type, and price range. This helps AI tools surface Cabo's for catering-specific queries.</div>
+        <div class="timeline"><span class="badge badge-amber">After catering page is built</span></div>
+      </div>
+    </div>
+    <div class="action-item">
+      <div class="action-num">3</div>
+      <div class="action-body">
+        <div class="action-title">Add LocalBusiness + BreadcrumbList schema to homepage</div>
+        <div class="action-desc">Multi-location businesses need LocalBusiness schema for each location with unique address, phone, and coordinates. BreadcrumbList schema improves how the site structure is understood and cited by AI search systems.</div>
+        <div class="timeline"><span class="badge badge-blue">Medium-term · 2–4 hours</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Review platform priority for AI citation</div>
+    <div class="priority-row"><div><strong>Google Reviews</strong> — primary signal for all local AI answers</div><span class="badge badge-red">Priority 1</span></div>
+    <div class="priority-row"><div><strong>Yelp</strong> — heavily weighted by Perplexity, Apple Maps, and voice search AI</div><span class="badge badge-red">Priority 2</span></div>
+    <div class="priority-row"><div><strong>TripAdvisor</strong> — cited by ChatGPT and travel-adjacent AI queries</div><span class="badge badge-amber">Priority 3</span></div>
+    <div class="priority-row"><div><strong>Nextdoor</strong> — hyper-local trust signal for neighborhood-level AI answers</div><span class="badge badge-blue">Priority 4</span></div>
+    <div class="priority-row"><div><strong>Facebook Reviews</strong> — Meta AI and some Perplexity citations</div><span class="badge badge-gray">Priority 5</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Confidence flags — items requiring owner verification</div>
+    <div class="strength-item"><div class="dot dot-amber"></div><div>Exact Google review counts for both locations — check GBP dashboard directly.</div></div>
+    <div class="strength-item"><div class="dot dot-amber"></div><div>Current Nextdoor Business Page claim status — verify whether both profiles are claimed and active.</div></div>
+    <div class="strength-item"><div class="dot dot-amber"></div><div>Whether Cabo's currently appears in ChatGPT or Perplexity answers for "best Mexican Buford GA" — test these queries directly and note current status.</div></div>
+    <div class="strength-item"><div class="dot dot-amber"></div><div>Big Burritos' exact rating and review velocity — visit their Google listing to confirm current standing relative to Cabo's Flowery Branch location.</div></div>
+    <div class="strength-item"><div class="dot dot-amber"></div><div>DoorDash/Grubhub listing completeness — Cabo's appears on both platforms but menu accuracy and profile completeness should be verified by the owner.</div></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+function show(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
